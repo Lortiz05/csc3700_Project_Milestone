@@ -23,7 +23,6 @@ function useFetch(url) {
     // This means BookDetails automatically refetches when the user
     // navigates from /bookdetails/1 to /bookdetails/3
     useEffect(() => {
-        setTimeout(() => {
         fetch(url)
             .then(resp => {
                 // Check HTTP status — 404 and 500 do not throw automatically
@@ -45,7 +44,6 @@ function useFetch(url) {
                 setError(err.message)
                 setIsPending(false)
             })
-        }, 2000);
     }, [url])
 
 

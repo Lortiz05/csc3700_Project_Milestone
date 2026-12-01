@@ -9,7 +9,7 @@ function HomePage() {
 
     // Fetch the course data from JSON Server
     const { data, isPending, error } = useFetch(
-        `${BASE_URL}/courses`
+        `${BASE_URL}/api/courses`
     );
 
     // Wait for the data before passing it to CourseList

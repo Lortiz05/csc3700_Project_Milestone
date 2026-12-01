@@ -1,62 +1,121 @@
-import {useParams, Link} from 'react-router-dom';
-import useFetch from '../hooks/useFetch';
-import {useState} from "react";
 
-function CourseCard() {
-    const {id} = useParams();
-    const BASE_URL = import.meta.env.VITE_API_BASE_URL;
-    const url = `${BASE_URL}/courses/${id}`;
+function CourseCard({ course, courses = [], completed = [], onToggle }) {
 
-    const {data, error, isPending} = useFetch(url);
+    const prerequisites = course.prerequisites || [];
 
-    const course = data && !Array.isArray(data) ? data : null;
+    // Check whether this course is completed
+    const isCompleted = completed.some(
+        id => String(id) === String(course.id)
+    );
+
+    // Check whether all prerequisites are completed
+    const prerequisitesMet = prerequisites.every(
+        prerequisiteId =>
+            completed.some(
+                id => String(id) === String(prerequisiteId)
+            )
+    );
+
+    const isLocked = !isCompleted && !prerequisitesMet;
+    const isAvailable = !isCompleted && prerequisitesMet;
+
+    // Convert prerequisite IDs into course numbers
+    function getPrerequisiteNumbers() {
+        if (prerequisites.length === 0) {
+            return 'None';
+        }
+
+        return prerequisites.map(id => {
+            const prerequisiteCourse = courses.find(
+                item => String(item.id) === String(id)
+            );
+
+            return prerequisiteCourse
+                ? prerequisiteCourse.number
+                : `Unknown (${id})`;
+        }).join(', ');
+    }
 
     return (
-        <div className="container mt-4">
-            <h2>Course Details</h2>
+        <div className="col-md-6 mb-4">
+            <div
+                className="card h-100 border-3"
+                style={{
+                    borderColor: isLocked
+                        ? 'darkgrey'
+                        : isCompleted
+                            ? 'green'
+                            : isAvailable
+                                ? '#2871D7'
+                                : 'white',
+                    backgroundColor: isLocked
+                        ? 'lightgray'
+                        : isCompleted
+                            ? '#EBFBE9'
+                            : 'white'
+                }}
+            >
+                <div className="card-header d-flex justify-content-between align-items-center">
+                    <h5 className="card-title text-start">
+                        {course.number}
+                    </h5>
 
-            {isPending && (
-                <p className="text-muted">Loading course details...</p>
-            )}
+                    <span className={`badge ${
+                        isCompleted
+                            ? 'bg-success'
+                            : isAvailable
+                                ? 'bg-primary'
+                                : 'bg-secondary'
+                    }`}>
+                        {
+                            isCompleted ? '✅Completed' :
+                                isAvailable ? 'Available' :
+                                    '🔒Locked'
+                        }
+                    </span>
+                </div>
 
-            {error && (
-                <p className="text-danger">
-                    Error loading course: {String(error)}
-                </p>
-            )}
+                <div className="card-body text-start">
+                    <h4>{course.title}</h4>
 
-            {course && (
-                <div className="card mt-3">
-                    <div className="card-body">
-                        <h3 className="card-title">
-                            {course.number}: {course.title}
-                        </h3>
+                    <p className="card-text text-body-secondary">
+                        <strong>Credits:</strong> {course.credits}
+                    </p>
 
-                        <p>
-                            <strong>Credits:</strong> {course.credits}
-                        </p>
+                    <p className="card-text">
+                        {course.description}
+                    </p>
 
-                        <p>
-                            <strong>Description:</strong> {course.description}
-                        </p>
+                    <p className="card-text">
+                        <strong>Prerequisites:</strong>{' '}
+                        {getPrerequisiteNumbers()}
+                    </p>
+                </div>
 
-                        <p>
-                            <strong>Prerequisites:</strong>{' '}
-                            {course.prerequisites.length
-                                ? course.prerequisites.join(', ')
-                                : 'None'}
-                        </p>
+                <div className="card-footer text-body-secondary">
+                    <div className="form-check">
+                        <input
+                            className="form-check-input course-checkbox"
+                            type="checkbox"
+                            id={`course-${course.id}`}
+                            checked={isCompleted}
+                            onChange={() => onToggle(course.id)}
+                            disabled={isLocked}
+                        />
+
+                        <label
+                            className="form-check-label"
+                            htmlFor={`course-${course.id}`}
+                        >
+                            {isCompleted
+                                ? 'Completed'
+                                : isLocked
+                                    ? 'Locked'
+                                    : 'Incomplete'}
+                        </label>
                     </div>
                 </div>
-            )}
-
-            {!isPending && !error && !course && (
-                <p className="text-muted">Course not found.</p>
-            )}
-
-            <Link to="/" className="btn btn-primary mt-3">
-                Back to Courses
-            </Link>
+            </div>
         </div>
     );
 }
