@@ -1,5 +1,5 @@
 // src/hooks/useFetch.js
-import { useState, useEffect } from 'react'
+import {useState, useEffect} from 'react'
 
 // useFetch is a custom hook — a plain function starting with 'use'
 // url is the API endpoint to fetch from
@@ -20,15 +20,16 @@ function useFetch(url) {
 
     // url is in the dependency array
     // useEffect runs again whenever url changes
-    // This means BookDetails automatically refetches when the user
-    // navigates from /bookdetails/1 to /bookdetails/3
     useEffect(() => {
+        //resets our isPending and errors when a new request comes in.
+        setIsPending(true)
+        setError(null)
         fetch(url)
             .then(resp => {
-                // Check HTTP status — 404 and 500 do not throw automatically
+                // Check HTTP status — 404 and 500, fetch does not throw an error automatically for HTTP errors
                 // resp.ok is true for 200-299 status codes
                 if (!resp.ok) {
-                    console.log( `Bad Response res:${resp.status}`)
+                    console.log(`Bad Response res:${resp.status}`)
                     throw new Error(`HTTP error: ${resp.status}`)
                 }
                 return resp.json()
@@ -39,7 +40,7 @@ function useFetch(url) {
                 setError(null)
             })
             .catch(err => {
-                console.log( `Catch Happened error:${err.message}`)
+                console.log(`Catch Happened error:${err.message}`)
                 // .catch() handles both network errors and the thrown HTTP errors
                 setError(err.message)
                 setIsPending(false)
@@ -49,7 +50,7 @@ function useFetch(url) {
 
     // Return all three values as an object
     // Calling component destructures what it needs
-    return { data, isPending, error }
+    return {data, isPending, error}
 }
 
 export default useFetch

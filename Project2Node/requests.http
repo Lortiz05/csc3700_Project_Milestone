@@ -4,7 +4,7 @@
 GET {{baseUrl}}/courses
 
 ### 2. GET one course by id -- expect 200
-GET {{baseUrl}}/courses/1
+GET {{baseUrl}}/courses/7
 
 ### 3. GET a course that does not exist -- expect 404
 GET {{baseUrl}}/courses/9999
@@ -40,3 +40,8 @@ Content-Type: application/json
 {
   "title": "Incomplete Course"
 }
+###10
+PUT http://localhost:3000/api/completions
+Content-Type: application/json
+
+[1, 7]

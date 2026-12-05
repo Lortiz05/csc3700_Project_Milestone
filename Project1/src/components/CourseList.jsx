@@ -1,10 +1,17 @@
+
 import { useState } from 'react';
 import CourseCard from './CourseCard';
 
-function CourseList({ courses = [], completed = [], onToggle }) {
+function CourseList({
+                        courses = [],
+                        completed = [],
+                        onToggle,
+                        onSave,
+                        isSaving,
+                        saveMessage
+                    }) {
 
     const [activeFilter, setActiveFilter] = useState('All Courses');
-    const [saveMessage, setSaveMessage] = useState('');
 
     const categories = ['All Courses', 'Completed Only', 'Remaining'];
 
@@ -12,17 +19,9 @@ function CourseList({ courses = [], completed = [], onToggle }) {
         ? courses
         : activeFilter === 'Completed Only'
             ? courses.filter(course =>
-                completed.includes(String(course.id)))
+                completed.some(id => String(id) === String(course.id)))
             : courses.filter(course =>
-                !completed.includes(String(course.id)));
-
-    const saveProgress = () => {
-        localStorage.setItem(
-            'completedCourses',
-            JSON.stringify(completed)
-        );
-        setSaveMessage('Progress saved.');
-    };
+                !completed.some(id => String(id) === String(course.id)));
 
     return (
         <div>
@@ -61,9 +60,10 @@ function CourseList({ courses = [], completed = [], onToggle }) {
                 <button
                     className='btn btn-success'
                     style={{ marginLeft: 'auto' }}
-                    onClick={saveProgress}
+                    onClick={onSave}
+                    disabled={isSaving}
                 >
-                    Save
+                    {isSaving ? 'Saving...' : 'Save'}
                 </button>
             </div>
 

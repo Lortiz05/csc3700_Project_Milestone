@@ -16,11 +16,13 @@ router.get('/courses', async (req, res) => {
     }
 })
 
-// GET search by title -- must come BEFORE /books/:id
+// GET search by title -- must come BEFORE /courses/:id
 router.get('/courses/search/:term', async (req, res) => {
     try {
-        const course = await getCoursesWithPrereqs(pool)
-        res.json(course)
+        const courses = await getCoursesWithPrereqs(pool)
+        const term = req.params.term.toLowerCase()
+        const results = courses.filter(course => course.title.toLowerCase().includes(term))
+        res.json(results)
     } catch (err) {
         res.status(500).json({error: err.message})
     }
@@ -48,7 +50,7 @@ router.post('/courses', async (req, res) => {
     try {
         const [result] = await pool.query(
             'INSERT INTO courses (title, number, description, credits) VALUES (?, ?, ?, ?)',
-            [title, number, description, Number(credits) || 0]
+            [title, number, description, Number(credits)]
         )
         for (const prereqId of prerequisites) {
             await pool.query(
@@ -74,23 +76,21 @@ router.put('/courses/:id', async (req, res) => {
     const id = parseInt(req.params.id)
 
     try {
-        // This already does the check instead of using an 'if' from our expected format in class.
-        const existingCourse = await getCoursesWithPrereqs(pool, id)
-        if (!existingCourse) {
+
+       const [result] = await pool.query(
+           'UPDATE courses SET title = ?, number = ?, description = ?, credits = ? WHERE id = ?',
+           [title, number, description, Number(credits), id]
+       )
+        if (result.affectedRows === 0){
             return res.status(404).json({error: 'Course not found'})
         }
-
-        await pool.query(
-            'UPDATE courses SET title = ?, number =?, description = ?, credits =? WHERE id = ?',
-            [title, number, description, Number(credits), id]
-        )
         await pool.query(
             'DELETE FROM prerequisites WHERE course_id = ?',
             [id]
         )
         for (const prereqId of prerequisites) {
             await pool.query(
-                'INSERT INTO prerequisites (course_id, prereq_id) VALUES (?,?)',
+                'INSERT INTO prerequisites (course_id, prereq_id) VALUES (?, ?)',
                 [id, prereqId]
             )
         }
