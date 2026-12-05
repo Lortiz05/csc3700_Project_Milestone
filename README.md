@@ -19,4 +19,29 @@ npx json-server --watch db/db.json --port 3333
 ___________________________________________________________________________________________
 ## PART 2 INSTRUCTIONS
 
-(In Progress...)
+Open a terminal(1) and navigate to the server directory:
+
+cd server
+npm install
+npm run dev
+
+The Express API runs at:
+
+http://localhost:3000
+
+5. Configure and Start the React Client
+
+Open the root project directory and make sure the root .env file contains:
+
+VITE_API_BASE_URL=http://localhost:3000
+
+Then install dependencies and start the React application in a second terminal:
+
+npm install
+npm run dev
+
+The React application runs at:
+
+http://localhost:5173
+
+Keep both the Express server and React development server running while using the application.
