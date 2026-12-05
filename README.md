@@ -36,8 +36,10 @@ VITE_API_BASE_URL=http://localhost:3000
 npm install npm run dev
 
 ### The React application runs at:
-___________________________________________________________________________________________
 
 http://localhost:5173
 
 Keep both the Express server and React development server running while using the application.
+___________________________________________________________________________________________
+## PART 3 INSTRUCTIONS
+(In Progress..)
