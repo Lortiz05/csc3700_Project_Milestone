@@ -1,8 +1,7 @@
 import {useParams, Link} from 'react-router-dom';
 import useFetch from '../hooks/useFetch';
-import {useState} from "react";
 
-function CourseCard() {
+function CourseDetails() {
     const {id} = useParams();
     const BASE_URL = import.meta.env.VITE_API_BASE_URL;
     const url = `${BASE_URL}/courses/${id}`;
@@ -61,4 +60,4 @@ function CourseCard() {
     );
 }
 
-export default CourseCard;
+export default CourseDetails;

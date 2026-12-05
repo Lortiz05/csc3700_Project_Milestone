@@ -5,7 +5,6 @@ const router = express.Router()
 const pool = require('../util/database')
 const validateCourse = require('../util/validateCourse')
 const {getCoursesWithPrereqs} = require('../util/courseData')
-const authenticateToken = require('../util/authenticateToken')
 
 // GET all courses
 router.get('/courses', async (req, res) => {
@@ -17,11 +16,13 @@ router.get('/courses', async (req, res) => {
     }
 })
 
-// GET search by title -- must come BEFORE /books/:id
+// GET search by title -- must come BEFORE /courses/:id
 router.get('/courses/search/:term', async (req, res) => {
     try {
-        const course = await getCoursesWithPrereqs(pool)
-        res.json(course)
+        const courses = await getCoursesWithPrereqs(pool)
+        const term = req.params.term.toLowerCase()
+        const results = courses.filter(course => course.title.toLowerCase().includes(term))
+        res.json(results)
     } catch (err) {
         res.status(500).json({error: err.message})
     }
@@ -39,10 +40,9 @@ router.get('/courses/:id', async (req, res) => {
         res.status(500).json({error: err.message})
     }
 })
-//REQUIRE AUTHENTICATION for POST, PUT, DELETE
 
 // POST -- create a new course
-router.post('/courses', authenticateToken, async (req, res) => {
+router.post('/courses', async (req, res) => {
     const error = validateCourse(req.body)
     if (error) return res.status(400).json({error})
 
@@ -50,7 +50,7 @@ router.post('/courses', authenticateToken, async (req, res) => {
     try {
         const [result] = await pool.query(
             'INSERT INTO courses (title, number, description, credits) VALUES (?, ?, ?, ?)',
-            [title, number, description, Number(credits) || 0]
+            [title, number, description, Number(credits)]
         )
         for (const prereqId of prerequisites) {
             await pool.query(
@@ -68,7 +68,7 @@ router.post('/courses', authenticateToken, async (req, res) => {
 })
 
 // PUT -- change/update an existing course
-router.put('/courses/:id', authenticateToken, async (req, res) => {
+router.put('/courses/:id', async (req, res) => {
     const error = validateCourse(req.body)
     if (error) return res.status(400).json({error})
 
@@ -76,23 +76,21 @@ router.put('/courses/:id', authenticateToken, async (req, res) => {
     const id = parseInt(req.params.id)
 
     try {
-        // This already does the check instead of using an 'if' from our expected format in class.
-        const existingCourse = await getCoursesWithPrereqs(pool, id)
-        if (!existingCourse) {
+
+       const [result] = await pool.query(
+           'UPDATE courses SET title = ?, number = ?, description = ?, credits = ? WHERE id = ?',
+           [title, number, description, Number(credits), id]
+       )
+        if (result.affectedRows === 0){
             return res.status(404).json({error: 'Course not found'})
         }
-
-        await pool.query(
-            'UPDATE courses SET title = ?, number =?, description = ?, credits =? WHERE id = ?',
-            [title, number, description, Number(credits), id]
-        )
         await pool.query(
             'DELETE FROM prerequisites WHERE course_id = ?',
             [id]
         )
         for (const prereqId of prerequisites) {
             await pool.query(
-                'INSERT INTO prerequisites (course_id, prereq_id) VALUES (?,?)',
+                'INSERT INTO prerequisites (course_id, prereq_id) VALUES (?, ?)',
                 [id, prereqId]
             )
         }
@@ -105,7 +103,7 @@ router.put('/courses/:id', authenticateToken, async (req, res) => {
 })
 
 // DELETE -- remove a course
-router.delete('/courses/:id', authenticateToken, async (req, res) => {
+router.delete('/courses/:id', async (req, res) => {
     const id = parseInt(req.params.id)
     try {
         const course = await getCoursesWithPrereqs(pool,id)

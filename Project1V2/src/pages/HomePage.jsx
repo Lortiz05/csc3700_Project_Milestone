@@ -1,27 +1,34 @@
 
 import useFetch from '../hooks/useFetch';
 import CourseList from '../components/CourseList.jsx';
-import {useEffect, useState} from "react";
-import ProgressSummary from "../components/ProgressSummary.jsx";
+import { useEffect, useState } from 'react';
+import ProgressSummary from '../components/ProgressSummary.jsx';
 
 function HomePage() {
     const BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
-    // Fetch the course data from JSON Server
+    // Fetch courses from the Express API
     const { data, isPending, error } = useFetch(
-        `${BASE_URL}/courses`
+        `${BASE_URL}/api/courses`
     );
 
-    // Wait for the data before passing it to CourseList
-    const courses = Array.isArray(data) ? data : [];
-    const [completed, setIsCompleted] = useState([]);
-    useEffect(() => {
-        const savedProgress = localStorage.getItem('completedCourses');
+    // Fetch saved completions from the Express API
+    const { data: savedCompletions } = useFetch(
+        `${BASE_URL}/api/completions`
+    );
 
-        if (savedProgress) {
-            setIsCompleted(JSON.parse(savedProgress));
+    const courses = Array.isArray(data) ? data : [];
+
+    const [completed, setIsCompleted] = useState([]);
+    const [isSaving, setIsSaving] = useState(false);
+    const [saveMessage, setSaveMessage] = useState('');
+
+    // Load saved completions into React state
+    useEffect(() => {
+        if (Array.isArray(savedCompletions)) {
+            setIsCompleted(savedCompletions);
         }
-    },[]);
+    }, [savedCompletions]);
 
     const toggleCourse = (courseId) => {
         const course = courses.find(
@@ -37,6 +44,8 @@ function HomePage() {
             );
 
             // If completed, uncheck it and all dependent courses
+            //tells it to uncheck any other courses if csc3700 for example is set as incomplete,
+            // then the matching preReq_Id courses are also going to be unchecked if that makes sense.
             if (isAlreadyCompleted) {
                 const idsToRemove = new Set([String(courseId)]);
 
@@ -66,7 +75,7 @@ function HomePage() {
                 );
             }
 
-            // Check that all prerequisites are completed
+            // Check that all prerequisites are completed first
             const prerequisitesMet =
                 (course.prerequisites || []).every(
                     prerequisiteId =>
@@ -82,6 +91,38 @@ function HomePage() {
         });
     };
 
+    // Save completion IDs to the Express API
+    const handleSave = async () => {
+        setIsSaving(true);
+        setSaveMessage('');
+
+        try {
+            const response = await fetch(
+                `${BASE_URL}/api/completions`,
+                {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(completed)
+                }
+            );
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                throw new Error(
+                    result.error || 'Failed to save completions'
+                );
+            }
+
+            setSaveMessage('Progress saved successfully!');
+        } catch (err) {
+            setSaveMessage(`Error saving progress: ${err.message}`);
+        } finally {
+            setIsSaving(false);
+        }
+    };
 
     return (
         <div>
@@ -94,14 +135,23 @@ function HomePage() {
                     Error loading courses: {String(error)}
                 </div>
             )}
+
             {!isPending && !error && (
-                <ProgressSummary courses={courses} completed={completed}/>
+                <ProgressSummary
+                    courses={courses}
+                    completed={completed}
+                />
             )}
 
             {!isPending && !error && (
-                <CourseList courses={courses}
-                            completed={completed}
-                            onToggle={toggleCourse} />
+                <CourseList
+                    courses={courses}
+                    completed={completed}
+                    onToggle={toggleCourse}
+                    onSave={handleSave}
+                    isSaving={isSaving}
+                    saveMessage={saveMessage}
+                />
             )}
         </div>
     );
