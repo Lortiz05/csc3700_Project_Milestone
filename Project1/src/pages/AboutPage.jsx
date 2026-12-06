@@ -21,7 +21,7 @@ function AboutPage() {
             </p>
 
             <p>
-                <strong>Application Version:</strong> 1.0.0
+                <strong>Application Version:</strong> 3.0.0
             </p>
         </div>
     );

@@ -97,12 +97,14 @@ function HomePage() {
         setSaveMessage('');
 
         try {
+            const token = localStorage.getItem('accessToken');
             const response = await fetch(
                 `${BASE_URL}/api/completions`,
                 {
                     method: 'PUT',
                     headers: {
-                        'Content-Type': 'application/json'
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
                     },
                     body: JSON.stringify(completed)
                 }

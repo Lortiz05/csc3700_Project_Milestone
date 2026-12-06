@@ -6,6 +6,8 @@ const pool = require('../util/database')
 const validateCourse = require('../util/validateCourse')
 const {getCoursesWithPrereqs} = require('../util/courseData')
 
+const authenticateToken = require('../util/authenticateToken')
+
 // GET all courses
 router.get('/courses', async (req, res) => {
     try {
@@ -42,7 +44,7 @@ router.get('/courses/:id', async (req, res) => {
 })
 
 // POST -- create a new course
-router.post('/courses', async (req, res) => {
+router.post('/courses', authenticateToken, async (req, res) => {
     const error = validateCourse(req.body)
     if (error) return res.status(400).json({error})
 
@@ -68,7 +70,7 @@ router.post('/courses', async (req, res) => {
 })
 
 // PUT -- change/update an existing course
-router.put('/courses/:id', async (req, res) => {
+router.put('/courses/:id', authenticateToken, async (req, res) => {
     const error = validateCourse(req.body)
     if (error) return res.status(400).json({error})
 
@@ -103,7 +105,7 @@ router.put('/courses/:id', async (req, res) => {
 })
 
 // DELETE -- remove a course
-router.delete('/courses/:id', async (req, res) => {
+router.delete('/courses/:id', authenticateToken, async (req, res) => {
     const id = parseInt(req.params.id)
     try {
         const course = await getCoursesWithPrereqs(pool,id)

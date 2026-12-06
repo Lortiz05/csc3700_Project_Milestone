@@ -1,7 +1,5 @@
 // util/database.js
 // One shared mysql2 connection pool for the whole app
-require('dotenv').config()
-const courseRouter = require('../routes/courses')
 const mysql = require('mysql2/promise')
 
 const pool = mysql.createPool({

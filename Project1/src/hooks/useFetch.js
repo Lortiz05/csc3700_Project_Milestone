@@ -1,56 +1,34 @@
-// src/hooks/useFetch.js
-import {useState, useEffect} from 'react'
+// src/components/useFetch.jsx
+import { useState, useEffect } from 'react'
 
-// useFetch is a custom hook — a plain function starting with 'use'
-// url is the API endpoint to fetch from
-// Every time url changes useFetch runs the fetch again
 function useFetch(url) {
 
-    // data holds whatever the API returned — could be array or single object
-    // starts as null — nothing has arrived yet
-    const [data, setData] = useState(null)
-
-    // isPending starts true — fetch is in progress from the moment hook runs
-    // set to false when fetch completes successfully or with an error
+    const [data,      setData]      = useState(null)
     const [isPending, setIsPending] = useState(true)
+    const [error,     setError]     = useState(null)
 
-    // error starts null — no error yet
-    // set to an error message string if the fetch fails
-    const [error, setError] = useState(null)
-
-    // url is in the dependency array
-    // useEffect runs again whenever url changes
     useEffect(() => {
-        //resets our isPending and errors when a new request comes in.
-        setIsPending(true)
-        setError(null)
-        fetch(url)
-            .then(resp => {
-                // Check HTTP status — 404 and 500, fetch does not throw an error automatically for HTTP errors
-                // resp.ok is true for 200-299 status codes
-                if (!resp.ok) {
-                    console.log(`Bad Response res:${resp.status}`)
-                    throw new Error(`HTTP error: ${resp.status}`)
-                }
-                return resp.json()
-            })
-            .then(data => {
-                setData(data)
-                setIsPending(false)
+        const fetchData = async () => {
+            try {
+                const token = localStorage.getItem('accessToken')
+                const headers = {'Content-Type': 'application/json'}
+
+                if ( token ) headers['Authorization'] = `Bearer ${token}`
+                const res = await fetch(url, {headers } )
+                if (!res.ok) throw new Error(`HTTP error: ${res.status}`)
+                const json = await res.json()
+                setData(json)
                 setError(null)
-            })
-            .catch(err => {
-                console.log(`Catch Happened error:${err.message}`)
-                // .catch() handles both network errors and the thrown HTTP errors
+            } catch (err) {
                 setError(err.message)
+            } finally {
                 setIsPending(false)
-            })
+            }
+        }
+        fetchData()
     }, [url])
 
-
-    // Return all three values as an object
-    // Calling component destructures what it needs
-    return {data, isPending, error}
+    return { data, isPending, error }
 }
 
 export default useFetch
