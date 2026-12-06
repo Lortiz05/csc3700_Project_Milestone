@@ -1,0 +1,50 @@
+
+### Step 1: Get a token from AuthServer
+POST http://localhost:3001/login
+Content-Type: application/json
+
+{
+  "userName": "Justin",
+  "password": "password123"
+}
+
+### Step 2: Attempt to GET completions without a token -- expect 401
+GET http://localhost:3002/api/completions
+
+
+### Step 3: Get with an accesstoken expect 200
+### Copy the accessToken value from the Step 1 response and paste it after Bearer
+GET http://localhost:3002/api/completions
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MywibmFtZSI6Ikp1c3RpbiIsImlhdCI6MTc5NjUzMTU5OSwiZXhwIjoxNzk2NTM1MTk5fQ.Uso3YfYp-ncKmxubSS8dUCz3uddG1dDLefZoc2NNvyY
+
+
+### STEP 4 try to put completions without token, expect 401
+PUT http://localhost:3002/api/completions
+
+### STEP 5 try to put completions with token, expect 200
+PUT http://localhost:3002/api/completions
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MywibmFtZSI6Ikp1c3RpbiIsImlhdCI6MTc5NjUzMTU5OSwiZXhwIjoxNzk2NTM1MTk5fQ.Uso3YfYp-ncKmxubSS8dUCz3uddG1dDLefZoc2NNvyY
+
+[1]
+### STEP 6 attempt to post a course without a token, expect 401
+POST http://localhost:3002/api/courses
+Content-Type: application/json
+
+{ "number": "CSC4600", "title": "Cloud Computing", "credits": 3,
+  "description": "Test course", "prerequisites": [5, 9] }
+
+### STEP 7 attempt to post a course with a token, expect 201
+POST http://localhost:3002/api/courses
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MywibmFtZSI6Ikp1c3RpbiIsImlhdCI6MTc5NjUzMTU5OSwiZXhwIjoxNzk2NTM1MTk5fQ.Uso3YfYp-ncKmxubSS8dUCz3uddG1dDLefZoc2NNvyY
+
+{ "number": "CSC4600", "title": "Cloud Computing", "credits": 3,
+  "description": "Test course", "prerequisites": [5, 9] }
+
+### Step 8 Attempt to delete a course without token, expect 401
+DELETE http://localhost:3002/api/courses/13
+
+### STEP 9, attempt to delete a course with a valid token
+DELETE http://localhost:3002/api/courses/13
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MywibmFtZSI6Ikp1c3RpbiIsImlhdCI6MTc5NjUzMTU5OSwiZXhwIjoxNzk2NTM1MTk5fQ.Uso3YfYp-ncKmxubSS8dUCz3uddG1dDLefZoc2NNvyY

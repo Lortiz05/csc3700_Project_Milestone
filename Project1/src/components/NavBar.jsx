@@ -48,7 +48,8 @@ function NavBar() {
                         } to="/login">Login</NavLink>
 
                     }
-                    <NavLink to="/register">Register</NavLink>
+                    <NavLink className={({ isActive }) =>
+                        `nav-link ${isActive ? 'active' : ''}`}to="/register">Register</NavLink>
                 </div>
             </div>
         </nav>
