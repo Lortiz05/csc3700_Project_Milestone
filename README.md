@@ -25,7 +25,7 @@ npm install
 npm run dev
 ### The Express API runs at:
 
-http://localhost:3000
+http://localhost:3002
 
 ### Configure and Start the React Client; open a second terminal(2) and navigate to the React CLient directory:
 Once you are in PS C:\Users\(urName)\WebstormProjects\csc3700_Project_Milestone\Project2Node> do the following commands:
@@ -34,7 +34,7 @@ npm run dev
 
 ### Make sure the root .env file contains:
 
-VITE_API_BASE_URL=http://localhost:3000
+VITE_API_BASE_URL=http://localhost:3002
 
 ### The React application runs at:
 
@@ -43,20 +43,29 @@ http://localhost:5173
 Keep both the Express server and React development server running while using the application.
 ___________________________________________________________________________________________
 ## PART 3 INSTRUCTIONS
-### Open a terminal(1) and navigate to the server directory:
+### Open a terminal(1) and navigate to the React Client server directory:
 Once you are in PS C:\Users\(urName)\WebstormProjects\csc3700_Project_Milestone\Project1\src> do the following commands:
 cd server
 npm install 
 npm run dev
 
-### Configure and Start the React Client; open a second terminal(2) and navigate to the React CLient directory:
+Should be running on:
+http://localhost:5173
+
+### Configure and Start the Node/Express Server; open a second terminal(2) and navigate to the Node Server directory:
 Once you are in PS C:\Users\(urName)\WebstormProjects\csc3700_Project_Milestone\Project2Node> do the following commands:
 npm install 
 npm run dev
 
-### Configure and Start the React Client; open a second terminal(2) and navigate to the React CLient directory:
+Should be running on:
+http://localhost:3002
+
+### Open a third terminal(3) and navigate to the Auth Server directory:
 Once you are in PS C:\Users\(urName)\WebstormProjects\csc3700_Project_Milestone\Project3Auth> do the following commands:
 npm install 
 npm run dev
+
+Should be running on:
+http://localhost:3001
 
 Keep all three Node/Express server, React Client, and Authentication Server development server running while using the application.
