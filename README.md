@@ -68,4 +68,4 @@ npm run dev
 Should be running on:
 http://localhost:3001
 
-Keep all three Node/Express server, React Client, and Authentication Server development server running while using the application.
+Keep all three Node/Express, React Client, and Authentication development servers running while using the application.
