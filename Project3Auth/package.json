@@ -1,11 +1,11 @@
 {
-  "name": "project2node",
+  "name": "project3auth",
   "version": "1.0.0",
-  "description": "Course Scheduler Milestone2",
+  "description": "Course Scheduler Milestone3",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js",
-    "dev": "nodemon server.js"
+    "start": "node authserver.js",
+    "dev": "nodemon authserver.js"
   },
   "dependencies": {
     "bcrypt": "^6.0.0",
