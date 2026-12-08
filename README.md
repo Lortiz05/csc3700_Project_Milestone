@@ -44,8 +44,11 @@ Keep both the Express server and React development server running while using th
 ___________________________________________________________________________________________
 ## PART 3 INSTRUCTIONS
 Brief explanation of our two SQL files in Project2Node:
+
 schema.sql: Creates the database tables, columns, relationships, and constraints.
+
 seed.sql: Inserts initial records into those tables.
+
 You generally run schema.sql first and seed.sql second but for our case, the tables, columns, relationships, and constraints have already been created.
 ### Open a terminal(1) and navigate to the React Client server directory:
 Once you are in PS C:\Users\(urName)\WebstormProjects\csc3700_Project_Milestone\Project1\src> do the following commands:
