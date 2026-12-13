@@ -85,6 +85,8 @@ Auth:http://146.90.214.111:4212
 
 **After Notes:**
 
+Morgan was applied to Project2Node for debugging/testing if needed..
+
 Small Problem we had was running into 404 error message when reloading the react "/login" page so we had to make the modification to pm2 slightly.
 
 What was happening:
