@@ -76,3 +76,67 @@ Should be running on:
 http://localhost:3001
 
 Keep all three Node/Express, React Client, and Authentication development servers running while using the application.
+____________________________________________________________________________________________
+## FINAL DEPLOYMENT INSTRUCTIONS
+Upon using PM2:
+React:http://146.190.214.111:4112
+Node:http://146.190.214.111:4012/api/courses
+Auth:http://146.90.214.111:4212
+
+**After Notes:**
+
+Morgan was applied to Project2Node for debugging/testing if needed..
+
+Small Problem we had was running into 404 error message when reloading the react "/login" page so we had to make the modification to pm2 slightly.
+
+What was happening:
+
+Let's say a new user starts on the login page and their computer automatically refreshes the page that is not signed-in and currently on "/login"; the first request is successful but once the page reloads/refreshes it will run into a "404" Not Found case.
+
+*Why was it happening?*
+
+**Answer:** 
+
+Our React application has routes such as:
+
+URL	React component
+
+"/home" page
+
+"/login",	Login page
+
+"/about",	About page
+
+"/courses/2150",	Course details
+
+When you navigate from the home page to '/login', React Router handles the navigation inside the browser.
+
+However, when you refresh '/login', the browser makes a new request directly to the server:
+"GET /login"
+
+Your static server originally tried to find a physical file called 'login' inside the dist directory.
+It couldn't find one, so it returned:
+"404 Not Found"
+
+**The Fix:**
+
+Originally, our PM2 process used:
+
+npx serve dist -p 4112
+
+from the word document "Lesson 11: Deploying to a Linux Server" provided by our professor.
+
+We needed to change it to:
+
+npx serve -s dist -p 4112
+
+The important addition is '-s'.
+
+It enables single-page application fallback. When the server receives a request for a route that doesn't correspond to a static file, it serves index.html instead.
+
+React Router then reads the URL and displays the correct component.
+
+Making the 404 Not Found page disappear. 
+
+The End.
+（￣︶￣）↗　
